@@ -1,15 +1,19 @@
 {
   "manifest_version": 3,
   "name": "Tugo's weather app",
-  "version": "1.0",
+  "version": "1.0.1",
   "description": "Get current weather and 5-day forecasts for any city using your own OpenWeather API key.",
   "icons": {
-    "16": "icons/icon16.png"
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   },
   "action": {
     "default_popup": "index.html",
     "default_icon": {
-      "16": "icons/icon16.png"
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
     }
   },
   "options_page": "options.html",

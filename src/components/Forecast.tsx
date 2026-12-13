@@ -1,9 +1,4 @@
-interface ForecastItem {
-  date: string;
-  icon: string;
-  maxTemp: number;
-  minTemp: number;
-}
+import type { ForecastItem } from '../utils/processForecast';
 
 interface ForecastProps {
   forecast: ForecastItem[];
@@ -11,28 +6,47 @@ interface ForecastProps {
 }
 
 export default function Forecast({ forecast, unit }: ForecastProps) {
-  const formatTemp = (temp: number) => `${Math.round(temp)}°${unit === 'metric' ? 'C' : 'F'}`;
+  if (forecast.length === 0) return null;
+
+  const formatTemp = (temp: number) =>
+    `${Math.round(temp)}°${unit === 'metric' ? 'C' : 'F'}`;
 
   return (
-    <div className="bg-blue-800 text-white rounded-xl p-4 shadow">
-      <h3 className="text-xl font-semibold mb-3">5-Day Forecast</h3>
-      <div className="space-y-3">
-        {forecast.map((item, index) => (
-          <div key={index} className="flex items-center justify-between">
-            <span className="font-medium">{item.date}</span>
-            <div className="flex items-center">
+    <section
+      aria-label="5-day forecast"
+      className="rounded-2xl bg-white/10 p-4 text-white shadow-xl ring-1 ring-white/15 backdrop-blur-md"
+    >
+      <h3 className="mb-3 text-xs font-semibold uppercase tracking-widest text-white/60">
+        5-Day Forecast
+      </h3>
+      <ul className="space-y-1">
+        {forecast.map((item) => (
+          <li
+            key={item.date}
+            className="flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 hover:bg-white/10 transition-colors"
+          >
+            <span className="w-20 shrink-0 text-sm font-medium">{item.label}</span>
+            <span
+              className="hidden sm:block flex-1 truncate text-xs text-white/60 capitalize"
+              title={item.description}
+            >
+              {item.description}
+            </span>
+            <div className="flex items-center shrink-0">
               <img
                 src={`https://openweathermap.org/img/wn/${item.icon}.png`}
-                alt="Forecast"
-                className="w-8 h-8"
+                alt={item.description || 'Forecast icon'}
+                className="w-9 h-9"
+                loading="lazy"
               />
-              <span className="ml-2">
-                {formatTemp(item.maxTemp)}/{formatTemp(item.minTemp)}
+              <span className="ml-1 text-sm tabular-nums">
+                <span className="font-semibold">{formatTemp(item.maxTemp)}</span>
+                <span className="text-white/60"> / {formatTemp(item.minTemp)}</span>
               </span>
             </div>
-          </div>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }

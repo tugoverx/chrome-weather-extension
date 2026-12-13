@@ -6,6 +6,7 @@ export interface CurrentWeather {
     temp: number;
     humidity: number;
     feels_like: number;
+    pressure: number;
   };
   weather: Array<{
     main: string;

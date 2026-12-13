@@ -3,11 +3,24 @@
 @tailwind utilities;
 
 body {
-  @apply bg-gray-50 text-gray-900;
+  @apply antialiased;
   width: 400px;
   min-height: 500px;
+  overflow-x: hidden;
 }
 
 #root {
   @apply min-h-full;
+}
+
+/* Slim, unobtrusive scrollbar that fits the dark popup theme */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.2);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
 }

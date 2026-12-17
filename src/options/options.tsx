@@ -12,22 +12,27 @@ import { SunIcon, AlertIcon } from "../components/icons";
 export default function Options() {
   const [apiKey, setApiKey] = useState("");
   const [showKey, setShowKey] = useState(false);
-  const [status, setStatus] = useState<"" | "saved" | "error">("");
+  const [status, setStatus] = useState<"loading" | "idle" | "saving" | "saved" | "error">("loading");
 
   useEffect(() => {
     storage.get(["apiKey"]).then((result) => {
       if (result.apiKey) setApiKey(result.apiKey as string);
+      setStatus("idle");
+    }).catch(() => {
+      setStatus("error");
     });
   }, []);
 
   const saveApiKey = async () => {
+    const key = apiKey.trim();
+    if (!key || status === "saving") return;
+    setStatus("saving");
     try {
-      await storage.set({ apiKey: apiKey.trim() });
+      await storage.set({ apiKey: key });
       setStatus("saved");
     } catch {
       setStatus("error");
     }
-    setTimeout(() => setStatus(""), 3000);
   };
 
   return (
@@ -60,8 +65,12 @@ export default function Options() {
               id="apiKey"
               type={showKey ? "text" : "password"}
               value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
+              onChange={(e) => {
+                setApiKey(e.target.value);
+                setStatus("idle");
+              }}
               placeholder="Enter your API key"
+              disabled={status === "loading" || status === "saving"}
               autoComplete="off"
               spellCheck={false}
               className="flex-1 rounded-xl bg-white/10 ring-1 ring-white/15 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/60 transition"
@@ -70,6 +79,7 @@ export default function Options() {
               type="button"
               onClick={() => setShowKey((v) => !v)}
               aria-pressed={showKey}
+              disabled={status === "loading" || status === "saving"}
               className="rounded-xl bg-white/10 ring-1 ring-white/15 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/20 hover:text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60"
             >
               {showKey ? "Hide" : "Show"}
@@ -79,18 +89,22 @@ export default function Options() {
           <div className="flex items-center gap-3">
             <button
               type="submit"
-              className="rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-sm font-semibold px-4 py-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+              disabled={!apiKey.trim() || status === "loading" || status === "saving"}
+              className="rounded-xl bg-sky-500 hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50 text-white text-sm font-semibold px-4 py-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
             >
-              Save API key
+              {status === "saving" ? "Saving…" : "Save API key"}
             </button>
+            {status === "loading" && (
+              <span role="status" className="text-sm text-slate-400">Loading saved key…</span>
+            )}
             {status === "saved" && (
               <span role="status" className="text-sm font-medium text-emerald-400">
-                ✓ Saved
+                ✓ Saved on this device
               </span>
             )}
             {status === "error" && (
               <span role="alert" className="flex items-center gap-1 text-sm text-red-400">
-                <AlertIcon className="w-4 h-4" /> Save failed
+                <AlertIcon className="w-4 h-4" /> Unable to load or save the key. Check browser storage and try again.
               </span>
             )}
           </div>

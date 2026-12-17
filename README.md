@@ -69,7 +69,12 @@ Open ```http://localhost:5173``` to preview the popup in your browser.
 ```npm run build```
 This will generate a dist/ folder with all extension files.
 
-#### 5. Load the extension in Chrome
+#### 5. Create a Chrome Web Store upload ZIP
+
+```npm run package:store```
+This creates `chrome-weather-extension.zip` with the extension files at the archive root.
+
+#### 6. Load the extension in Chrome
 
 - Open chrome://extensions (enable Developer mode)
 - Click Load unpacked

@@ -1,5 +1,3 @@
-const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
-
 export interface CurrentWeather {
   name: string;
   main: {
@@ -37,14 +35,16 @@ export interface ForecastResponse {
 
 export async function getCurrentWeather(
   city: string,
-  unit: 'metric' | 'imperial'
+  unit: 'metric' | 'imperial',
+  apiKey: string
 ): Promise<CurrentWeather> {
-  if (!API_KEY) {
-    throw new Error("OpenWeather API key is not configured");
+  const key = apiKey.trim();
+  if (!key) {
+    throw new Error("OpenWeather API key is not configured. Add it in Settings.");
   }
   const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(
     city
-  )}&appid=${API_KEY}&units=${unit}`;
+  )}&appid=${encodeURIComponent(key)}&units=${unit}`;
 
   try {
     const res = await fetch(url);
@@ -69,14 +69,16 @@ export async function getCurrentWeather(
 
 export async function getForecast(
   city: string,
-  unit: 'metric' | 'imperial'
+  unit: 'metric' | 'imperial',
+  apiKey: string
 ): Promise<ForecastResponse> {
-  if (!API_KEY) {
-    throw new Error("OpenWeather API key is not configured");
+  const key = apiKey.trim();
+  if (!key) {
+    throw new Error("OpenWeather API key is not configured. Add it in Settings.");
   }
   const url = `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(
     city
-  )}&appid=${API_KEY}&units=${unit}`;
+  )}&appid=${encodeURIComponent(key)}&units=${unit}`;
 
   try {
     const res = await fetch(url);

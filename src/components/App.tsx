@@ -13,6 +13,7 @@ import { getWeatherTheme } from "../utils/weatherTheme";
 export default function App() {
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [apiKeyLoaded, setApiKeyLoaded] = useState(false);
+  const [settingsError, setSettingsError] = useState("");
   const [city, setCity] = useState("");
   const [unit, setUnit] = useState<'metric' | 'imperial'>("metric");
   const [weather, setWeather] = useState<CurrentWeather | null>(null);
@@ -33,7 +34,12 @@ export default function App() {
         setUnit(result.unit);
       }
       if (result.lastCity) setCity(result.lastCity as string);
-      setApiKeyLoaded(true);
+    }).catch(() => {
+      if (!cancelled) {
+        setSettingsError("Unable to read saved settings. Check extension storage and reload.");
+      }
+    }).finally(() => {
+      if (!cancelled) setApiKeyLoaded(true);
     });
     return () => {
       cancelled = true;
@@ -58,8 +64,8 @@ export default function App() {
 
     try {
       const [currentData, forecastData] = await Promise.all([
-        getCurrentWeather(query, unit),
-        getForecast(query, unit),
+        getCurrentWeather(query, unit, apiKey),
+        getForecast(query, unit, apiKey),
       ]);
 
       // Ignore stale responses from an older search.
@@ -78,21 +84,30 @@ export default function App() {
   };
 
   const theme = getWeatherTheme(weather?.weather[0]?.main, weather?.weather[0]?.icon);
+  const openSettings = () => {
+    if (typeof chrome !== "undefined" && chrome.runtime?.openOptionsPage) {
+      chrome.runtime.openOptionsPage();
+    } else {
+      window.open("options.html", "_blank", "noopener,noreferrer");
+    }
+  };
 
-  if (apiKeyLoaded && !apiKey) {
+  if (apiKeyLoaded && (settingsError || !apiKey)) {
     return (
       <div className="min-h-[500px] bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-6">
         <div className="max-w-[320px] text-center space-y-4">
           <div className="mx-auto w-14 h-14 rounded-2xl bg-white/10 ring-1 ring-white/15 flex items-center justify-center">
             <SunIcon className="w-7 h-7 text-amber-300" />
           </div>
-          <h1 className="text-lg font-semibold text-white">API key required</h1>
+          <h1 className="text-lg font-semibold text-white">
+            {settingsError ? "Settings unavailable" : "API key required"}
+          </h1>
           <p className="text-sm text-slate-300">
-            Add your free OpenWeather API key to start checking the weather.
+            {settingsError || "Add your free OpenWeather API key to start checking the weather."}
           </p>
           <button
             type="button"
-            onClick={() => chrome.runtime.openOptionsPage()}
+            onClick={openSettings}
             className="w-full rounded-xl bg-white text-slate-900 font-semibold px-4 py-2.5 text-sm hover:bg-slate-100 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
             Open Settings
@@ -130,7 +145,7 @@ export default function App() {
           <button
             type="button"
             aria-label="Open settings"
-            onClick={() => chrome.runtime.openOptionsPage()}
+            onClick={openSettings}
             className="rounded-full bg-white/10 p-1.5 text-white/80 ring-1 ring-white/15 hover:bg-white/20 hover:text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
             <svg
